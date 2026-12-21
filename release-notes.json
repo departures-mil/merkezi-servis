@@ -29,7 +29,7 @@
     "en": "New: ✦ Assistant Agent — follows your work across all your programs and suggests how to work more effectively (notifications + ✦ panel in the top bar). Can be turned on/off in Settings.",
     "ar": "جديد: ✦ الوكيل المساعد — يتابع عملك في جميع برامجك ويقترح طرقاً للعمل بكفاءة أكبر (إشعارات + لوحة ✦ في الشريط العلوي). يمكن تشغيله أو إيقافه من الإعدادات."
   },
-  "tr": "Windows uygulamasında Ctrl+F ile ekrandaki kelimeleri arayabilirsiniz.",
-  "en": "Use Ctrl+F to find words on the current screen in the Windows app.",
-  "ar": "يمكنك البحث عن الكلمات في الشاشة الحالية لتطبيق ويندوز باستخدام Ctrl+F."
+  "tr": "Çakışan atamalar için uyarı gösterilir.",
+  "en": "See warnings for conflicting assignments.",
+  "ar": "تظهر تنبيهات عند تعارض التعيينات."
 }
