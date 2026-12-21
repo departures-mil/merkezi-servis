@@ -51,6 +51,7 @@
     '{0} aracı atandı': ['Vehicle {0} assigned', 'تم تخصيص المركبة {0}'], 'Sefer 2 otobüse bölündü': ['Trip split into 2 buses', 'تم تقسيم الرحلة إلى حافلتين'],
     'Bu araç aynı vakitte başka sefere atanmış': ['This vehicle is already assigned to another trip in the same slot', 'هذه المركبة مخصصة لرحلة أخرى في نفس الفترة'],
     'Bu şoför aynı vakitte başka sefere atanmış': ['This driver is already assigned to another trip in the same slot', 'هذا السائق مخصص لرحلة أخرى في نفس الفترة'],
+    'Atama çakışması': ['Assignment conflict', 'تعارض التخصيص'],
     'Sefer sayısı': ['Trips', 'عدد الرحلات'], 'Araçsız': ['Without vehicle', 'بلا مركبة'], 'Kapasite uyarısı': ['Capacity warnings', 'تحذيرات السعة'], 'Yoklama alınan': ['Attendance taken', 'تم التفقد'],
     'Şoför listelerini yazdır': ['Print driver lists', 'طباعة قوائم السائقين'], 'Önceki ek seferleri kopyala': ['Copy previous extra trips', 'نسخ الرحلات الإضافية السابقة'],
     'Kopyalanacak ek sefer bulunamadı': ['No extra trips found to copy', 'لم يتم العثور على رحلات إضافية للنسخ'], '{0} ek sefer kopyalandı': ['{0} extra trips copied', 'تم نسخ {0} رحلات إضافية'],
@@ -334,11 +335,35 @@
     S.plans[tr.date] = S.plans[tr.date] || {}; S.plans[tr.date][L.id] = Object.assign(S.plans[tr.date][L.id] || {}, { buses: 2, firstStopBus1: best, stopBus: {} });
   }
   let tripDate = '';
+  function assignmentWarnings(list) {
+    const groups = new Map();
+    const warnings = new Map();
+    for (const tr of list) {
+      if (tr.status === 'cancelled') continue;
+      const slots = [['vehicleId', 'veh'], ['driverId', 'drv']];
+      if (tripBuses(tr) === 2) slots.push(['vehicle2Id', 'veh'], ['driver2Id', 'drv']);
+      for (const [field, type] of slots) {
+        if (!tr[field] || (type === 'veh' && !modOn('vehicles'))) continue;
+        const key = JSON.stringify([tr.slot || 'morning', type, tr[field]]);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push([tr.id, type]);
+      }
+    }
+    for (const group of groups.values()) {
+      if (group.length < 2) continue;
+      for (const [id, type] of group) {
+        if (!warnings.has(id)) warnings.set(id, new Set());
+        warnings.get(id).add(type);
+      }
+    }
+    return warnings;
+  }
   function renderTrips(m) {
     const d0 = todayISO(); const up = upcomingChangeDates(10);
     if (!tripDate) tripDate = up.includes(d0) ? d0 : (up[0] || d0);
     const list = tripsOn(tripDate);
     const checks = list.map(tr => [tr, tripCheck(tr)]);
+    const warnings = assignmentWarnings(list);
     const attDone = list.filter(tr => Object.keys(S.attendance[tr.id] || {}).length).length;
     m.innerHTML = `<h1>${t('Seferler & Yoklama')}</h1>
     <div class="toolbar"><label class="f">${t('Tarih')}<input type="date" id="tdate" value="${tripDate}"></label>
@@ -353,8 +378,9 @@
       ${modOn('vehicles') ? `<div class="card stat"><div class="v ${checks.some(([, c]) => c.noVeh) ? 'txt-warn' : ''}">${checks.filter(([, c]) => c.noVeh).length}</div><div class="l">${t('Araçsız')}</div></div>
       <div class="card stat"><div class="v ${checks.some(([, c]) => c.over) ? 'txt-bad' : ''}">${checks.filter(([, c]) => c.over).length}</div><div class="l">${t('Kapasite uyarısı')}</div></div>` : ''}
       <div class="card stat"><div class="v">${attDone} / ${list.length}</div><div class="l">${t('Yoklama alınan')}</div></div>
+      <div class="card stat"><div class="v ${warnings.size ? 'txt-bad' : ''}">${warnings.size}</div><div class="l">${t('Atama çakışması')}</div></div>
     </div>
-    ${list.length ? checks.map(([tr, c]) => tripCard(tr, c)).join('') : `<div class="card muted">${t('Bu tarihte sefer yok')}</div>`}`;
+    ${list.length ? checks.map(([tr, c]) => tripCard(tr, c, warnings.get(tr.id))).join('') : `<div class="card muted">${t('Bu tarihte sefer yok')}</div>`}`;
     $('#tdate', m).onchange = e => { tripDate = e.target.value || d0; render(); };
     $('#tquick', m).onchange = e => { if (e.target.value) { tripDate = e.target.value; render(); } };
     $('#tAdd', m).onclick = () => editExtraTrip(null);
@@ -393,9 +419,11 @@
     const ds = S.drivers.slice().sort((a, b) => (driverActiveAt(b, date) ? 1 : 0) - (driverActiveAt(a, date) ? 1 : 0));
     return `<option value="">${t('— şoför seçin —')}</option>` + ds.map(d => `<option value="${h(d.id)}" ${d.id === val ? 'selected' : ''}>${h(d.name)} ${driverActiveAt(d, date) ? '· ' + t('Aktif') : '· ' + t('İstirahatte')}</option>`).join('');
   }
-  function tripCard(tr, c) {
+  function tripCard(tr, c, conflicts) {
     const L = lineById(tr.lineId); const att = S.attendance[tr.id] || {}; const marked = Object.keys(att).length, absent = Object.values(att).filter(v => v === 0).length;
     const warn = []; const VM = modOn('vehicles'); if (!VM) { c.noVeh = false; c.over = false; }
+    if (conflicts && conflicts.has('veh')) warn.push(`<span class="badge bad">${t('Atama çakışması')} · ${t('Araç')}</span>`);
+    if (conflicts && conflicts.has('drv')) warn.push(`<span class="badge bad">${t('Atama çakışması')} · ${t('Şoför')}</span>`);
     if (c.noVeh) warn.push(`<span class="badge warn">${t('Araç atanmadı')}</span>`);
     if (c.noDrv || c.noDrv2) warn.push(`<span class="badge warn">${t('Şoför atanmadı')}</span>`);
     if (c.over) warn.push(`<span class="badge bad">${t('Kapasite aşıldı')}: ${c.loads.join(' + ')} / ${c.caps.join(' + ')}</span>${tr.kind === 'change' && c.nb === 1 ? `<button class="btn sm" data-split>${t('2 otobüse böl')}</button>` : ''}<button class="btn sm" data-sug>${t('Uygun araç öner')}</button>`);
