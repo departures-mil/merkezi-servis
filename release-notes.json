@@ -1,4 +1,9 @@
 {
+  "1.3.4": {
+    "tr": "Yeni sürüm bulunduğunda aynı oturumda yalnızca bir güncelleme penceresi gösterilir. Ertelenen güncelleme sonraki açılışta yeniden sunulur.",
+    "en": "The application shows one prompt per update in each session. If you defer, it offers the update again on the next launch.",
+    "ar": "يعرض التطبيق نافذة واحدة لكل تحديث خلال الجلسة. إذا اخترت تأجيل التحديث فسيظهر التنبيه مرة أخرى عند فتح التطبيق في المرة القادمة."
+  },
   "1.3.3": {
     "tr": "Yeni sürüm bulunduğunda açılışta güncelleme veya erteleme seçeneği gösterilir.",
     "en": "Choose to install or defer a new update at startup.",
@@ -34,7 +39,7 @@
     "en": "New: ✦ Assistant Agent — follows your work across all your programs and suggests how to work more effectively (notifications + ✦ panel in the top bar). Can be turned on/off in Settings.",
     "ar": "جديد: ✦ الوكيل المساعد — يتابع عملك في جميع برامجك ويقترح طرقاً للعمل بكفاءة أكبر (إشعارات + لوحة ✦ في الشريط العلوي). يمكن تشغيله أو إيقافه من الإعدادات."
   },
-  "tr": "Yeni sürüm bulunduğunda açılışta güncelleme veya erteleme seçeneği gösterilir.",
-  "en": "Choose to install or defer a new update at startup.",
-  "ar": "اختر تثبيت التحديث الجديد أو تأجيله عند بدء التشغيل."
+  "tr": "Yeni sürüm bulunduğunda aynı oturumda yalnızca bir güncelleme penceresi gösterilir. Ertelenen güncelleme sonraki açılışta yeniden sunulur.",
+  "en": "The application shows one prompt per update in each session. If you defer, it offers the update again on the next launch.",
+  "ar": "يعرض التطبيق نافذة واحدة لكل تحديث خلال الجلسة. إذا اخترت تأجيل التحديث فسيظهر التنبيه مرة أخرى عند فتح التطبيق في المرة القادمة."
 }
