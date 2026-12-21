@@ -1,7 +1,7 @@
 {
-  "version": "2.3.1",
-  "display": "1.3.1",
-  "notes": "Merkezi Servis 1.3.1 yeni kurulum programıyla gelir (GitHub Releases). Bu güncellemeden sonra program sizi kurulum dosyasına yönlendirir; verileriniz korunur.\nWindows uygulamasında Ctrl+F ile ekrandaki kelimeleri arayabilirsiniz.",
+  "version": "2.3.3",
+  "display": "1.3.3",
+  "notes": "Merkezi Servis 1.3.3 yeni kurulum programıyla gelir (GitHub Releases). Bu güncellemeden sonra program sizi kurulum dosyasına yönlendirir; verileriniz korunur.\nYeni sürüm bulunduğunda açılışta güncelleme veya erteleme seçeneği gösterilir.",
   "files": [
     "www/app.js",
     "www/assets/icon.png",
@@ -50,7 +50,7 @@
     "www/cekirdek/VERSION": 281,
     "www/cekirdek/css/core.css": 19450,
     "www/cekirdek/css/tokens.css": 23426,
-    "www/cekirdek/fc-core.js": 189746,
+    "www/cekirdek/fc-core.js": 201045,
     "www/cekirdek/fonts/LICENSE-Inter.txt": 4477,
     "www/cekirdek/fonts/LICENSE-NotoSansArabic.txt": 4380,
     "www/cekirdek/fonts/inter-latin-400-normal.woff2": 23664,
@@ -76,7 +76,7 @@
     "www/page-find.js": 8108,
     "www/pro.js": 135822,
     "www/style.css": 24218,
-    "www/surum.js": 346,
+    "www/surum.js": 434,
     "www/vendor/leaflet.css": 14145,
     "www/vendor/leaflet.js": 147552,
     "www/vendor/qrcode.js": 56694,
